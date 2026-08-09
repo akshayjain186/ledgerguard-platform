@@ -1,0 +1,36 @@
+{
+  "name": "ledgerguard-platform",
+  "version": "1.0.0",
+  "description": "Enterprise Multi-Tenant Zero-Knowledge Billing Engine",
+  "private": true,
+  "workspaces": [
+    "backend",
+    "frontend"
+  ],
+  "scripts": {
+    "dev:backend": "npm --prefix backend run dev",
+    "dev:frontend": "npm --prefix frontend run dev",
+    "dev": "concurrently -n \"BACKEND,FRONTEND\" -c \"cyan,magenta\" \"npm run dev:backend\" \"npm run dev:frontend\"",
+    "build:backend": "npm --prefix backend run build",
+    "build:frontend": "npm --prefix frontend run build",
+    "build": "npm run build:backend && npm run build:frontend",
+    "test:backend": "npm --prefix backend run test",
+    "test": "npm run test:backend",
+    "lint": "npm --prefix backend run lint && npm --prefix frontend run lint"
+  },
+  "keywords": [
+    "multi-tenant",
+    "zero-knowledge",
+    "billing-engine",
+    "idempotency",
+    "redis-lock",
+    "rsa-256",
+    "mongodb-transactions",
+    "react-19"
+  ],
+  "author": "LedgerGuard Engineering",
+  "license": "MIT",
+  "devDependencies": {
+    "concurrently": "^9.1.2"
+  }
+}

@@ -1,0 +1,74 @@
+name: LedgerGuard CI/CD Pipeline
+
+on:
+  push:
+    branches: [main, master, develop]
+  pull_request:
+    branches: [main, master]
+
+jobs:
+  backend-test-and-build:
+    name: Backend Test & Build
+    runs-on: ubuntu-latest
+
+    services:
+      mongodb:
+        image: mongo:7.0
+        ports:
+          - 27017:27017
+      redis:
+        image: redis:7-alpine
+        ports:
+          - 6379:6379
+
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: 'npm'
+          cache-dependency-path: backend/package-lock.json
+
+      - name: Install Backend Dependencies
+        run: npm --prefix backend ci
+
+      - name: Run Backend Typecheck & Lint
+        run: npm --prefix backend run lint
+
+      - name: Run Backend Unit & Integration Test Suite
+        run: npm --prefix backend run test
+        env:
+          NODE_ENV: test
+          MONGODB_MASTER_URI: mongodb://localhost:27017/ledgerguard_master_test
+          REDIS_HOST: localhost
+          REDIS_PORT: 6379
+
+      - name: Build Backend Production Artifact
+        run: npm --prefix backend run build
+
+  frontend-build:
+    name: Frontend Build & Typecheck
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: 'npm'
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Install Frontend Dependencies
+        run: npm --prefix frontend ci
+
+      - name: Typecheck Frontend
+        run: npm --prefix frontend run lint
+
+      - name: Build Frontend Bundle
+        run: npm --prefix frontend run build
